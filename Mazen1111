@@ -1,0 +1,173 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة تحدي الواقع</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            transition: transform 0.2s;
+        }
+        .btn-primary:active {
+            transform: scale(0.95);
+        }
+        .btn-secondary {
+            background: #4a5568;
+            color: white;
+        }
+        .hidden {
+            display: none;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container" class="w-11/12 max-w-md p-8 glass-card text-center">
+        <!-- Main Menu -->
+        <div id="main-menu" class="space-y-6">
+            <h1 class="text-4xl font-bold text-gray-800 mb-8">لعبة التحديات 🚀</h1>
+            <div class="flex flex-col space-y-4">
+                <button onclick="startGame()" class="btn-primary py-4 px-8 rounded-xl text-xl font-bold shadow-lg">
+                    ابدأ التحدي 🔥
+                </button>
+                <button onclick="showSettings()" class="btn-secondary py-3 px-8 rounded-xl text-lg font-semibold shadow-md">
+                    الإعدادات ⚙️
+                </button>
+            </div>
+        </div>
+
+        <!-- Challenge Screen -->
+        <div id="challenge-screen" class="hidden animate-fade-in space-y-6">
+            <div class="bg-gray-100 p-6 rounded-2xl min-h-[150px] flex items-center justify-center">
+                <p id="challenge-text" class="text-2xl font-bold text-gray-700 leading-relaxed">
+                    جاري تحميل التحدي...
+                </p>
+            </div>
+            <div class="flex flex-col space-y-3">
+                <button onclick="nextChallenge()" class="btn-primary py-4 px-8 rounded-xl text-xl font-bold shadow-lg">
+                    التحدي التالي ✨
+                </button>
+                <button onclick="nextChallenge()" class="bg-yellow-500 text-white py-3 px-8 rounded-xl text-lg font-semibold shadow-md">
+                    تخطي (Skip) ⏭️
+                </button>
+                <button onclick="showMainMenu()" class="text-gray-500 font-medium pt-4">
+                    العودة للقائمة الرئيسية
+                </button>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="settings-screen" class="hidden animate-fade-in space-y-6">
+            <h2 class="text-2xl font-bold text-gray-800">الإعدادات</h2>
+            <div class="text-right space-y-4 text-gray-600">
+                <p>• عدد التحديات: <span class="font-bold text-blue-600">لانهائي</span></p>
+                <p>• مستوى الصعوبة: <span class="font-bold text-green-600">متنوع</span></p>
+                <p class="text-sm italic">سيتم إضافة المزيد من الخيارات قريباً!</p>
+            </div>
+            <button onclick="showMainMenu()" class="btn-secondary w-full py-3 px-8 rounded-xl text-lg font-semibold">
+                رجوع
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const challenges = [
+            "أحضر أي شيء لونه أحمر في أقل من 10 ثوانٍ! 🔴",
+            "أول شخص يصنع كيكة (أو كوب شاي) يفوز بنقطة! ☕",
+            "قم بتقليد صوت حيوان الغابة لمدة 30 ثانية. 🦁",
+            "ابحث عن جوارب لونها مختلف والبسها الآن! 🧦",
+            "قل جملة 'شـرشفـنا مع شـريف وشـرشف شـريف مثل شـرشفنا' 5 مرات بسرعة! 👅",
+            "حاول الوقوف على قدم واحدة لمدة دقيقة كاملة. ⚖️",
+            "أرسل رسالة لشخص عشوائي تقول له 'أنا أحب البطاطس'. 🍟",
+            "اعمل 10 ضغطات (Pushups) الآن! 💪",
+            "تخيل أنك في عرض أزياء وامشِ في الغرفة كعارض محترف. 💃",
+            "أغمض عينيك وارسم قطة على ورقة. 🐱",
+            "أحضر ملعقة وحاول موازنتها على أنفك لمدة 10 ثوانٍ. 🥄",
+            "قم بعمل حركة 'داب' (Dab) كلما ضحك أحد. 🙌",
+            "لا ترمش لمدة 30 ثانية مهما حدث! 👀",
+            "ابحث عن أقدم عملة معدنية في المنزل. 🪙",
+            "تكلم بلهجة مختلفة تماماً لمدة 3 دقائق. 🗣️",
+            "حاول لمس أنفك بلسانك. 👅",
+            "ارسم شارب لنفسك باستخدام قلم (أو تخيله واستخدم إصبعك). 👨‍🎨",
+            "قم بغناء أغنية كرتون قديمة بصوت عالٍ. 🎤",
+            "أحضر أغرب شيء موجود في غرفتك الآن. 🌀",
+            "تظاهر أنك روبوت لمدة دقيقتين. 🤖",
+            "حاول أن تجعل الشخص الذي أمامك يضحك دون أن تلمسه. 😂",
+            "قم بتغيير صورة ملفك الشخصي لأكثر صورة مضحكة عندك لمدة ساعة. 📸"
+        ];
+
+        let lastChallengeIndex = -1;
+
+        function showMainMenu() {
+            hideAll();
+            document.getElementById('main-menu').classList.remove('hidden');
+        }
+
+        function startGame() {
+            hideAll();
+            document.getElementById('challenge-screen').classList.remove('hidden');
+            nextChallenge();
+        }
+
+        function showSettings() {
+            hideAll();
+            document.getElementById('settings-screen').classList.remove('hidden');
+        }
+
+        function hideAll() {
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('challenge-screen').classList.add('hidden');
+            document.getElementById('settings-screen').classList.add('hidden');
+        }
+
+        function nextChallenge() {
+            let randomIndex;
+            // التأكد من عدم تكرار نفس السؤال مرتين متتاليتين
+            do {
+                randomIndex = Math.floor(Math.random() * challenges.length);
+            } while (randomIndex === lastChallengeIndex);
+            
+            lastChallengeIndex = randomIndex;
+            const challengeText = document.getElementById('challenge-text');
+            
+            // إضافة تأثير اختفاء بسيط عند تغيير النص
+            challengeText.style.opacity = 0;
+            setTimeout(() => {
+                challengeText.innerText = challenges[randomIndex];
+                challengeText.style.opacity = 1;
+            }, 100);
+        }
+    </script>
+</body>
+</html>
+
+```
